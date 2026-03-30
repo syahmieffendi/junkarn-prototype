@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Finding Your Way Back</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #FAF7F2; --warm: #FDF9F4; --sand: #E8DDD0; --taupe: #C4B5A5;
+  --brown: #8B7355; --deep: #3D2B1F; --rust: #C17A4A; --rust-light: #FDF4ED;
+  --sage: #1D9E75; --sage-light: #E1F5EE; --sage-mid: #9FE1CB; --sage-dark: #085041;
+  --blue: #378ADD; --blue-light: #E6F1FB; --blue-dark: #0C447C;
+  --amber: #C9A84C; --amber-light: #FAEEDA; --amber-dark: #854F0B;
+  --gray-light: #D3D1C7; --radius: 14px; --nav-h: 68px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'DM Sans', sans-serif; font-weight: 400; background: #1a1a1a; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 24px 16px 40px; }
+.phone { width: 100%; max-width: 390px; min-height: 780px; background: var(--cream); border-radius: 48px; overflow: hidden; position: relative; box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.08); }
+.status { background: var(--cream); padding: 14px 28px 0; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 500; color: var(--deep); position: sticky; top: 0; z-index: 10; }
+.notch { width: 90px; height: 22px; background: var(--cream); border-radius: 0 0 16px 16px; border: 1px solid var(--sand); border-top: none; }
+.screen { display: none; height: calc(100vh - 130px); min-height: 620px; overflow-y: auto; overflow-x: hidden; padding-bottom: var(--nav-h); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.screen::-webkit-scrollbar { display: none; }
+.screen.active { display: block; }
+.nav { position: absolute; bottom: 0; left: 0; right: 0; height: var(--nav-h); background: var(--warm); border-top: 1px solid var(--sand); display: flex; align-items: center; justify-content: space-around; padding: 0 4px 10px; z-index: 20; border-radius: 0 0 40px 40px; }
+.nav-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 9px; font-weight: 500; color: var(--taupe); background: none; border: none; padding: 6px 8px; border-radius: 10px; cursor: pointer; transition: color 0.2s; }
+.nav-btn.active { color: var(--sage); }
+.nav-btn svg { width: 20px; height: 20px; }
+.scr-header { background: var(--warm); padding: 18px 22px 14px; border-bottom: 1px solid var(--sand); flex-shrink: 0; }
+.scr-h1 { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 600; color: var(--deep); line-height: 1.2; }
+.scr-sub { font-size: 12px; color: var(--taupe); margin-top: 3px; }
+.sec-label { font-size: 10px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--taupe); padding: 16px 20px 8px; }
+.card { margin: 0 16px 12px; background: var(--warm); border-radius: var(--radius); border: 1px solid var(--sand); overflow: hidden; }
+.pill { display: inline-block; font-size: 10px; font-weight: 500; padding: 3px 9px; border-radius: 20px; }
+.pill-sage { background: var(--sage-light); color: var(--sage-dark); }
+.pill-blue { background: var(--blue-light); color: var(--blue-dark); }
+.pill-amber { background: var(--amber-light); color: var(--amber-dark); }
+.pill-rust { background: var(--rust-light); color: #7a3f1f; }
+.pill-gray { background: #F1EFE8; color: var(--brown); }
+.btn-primary { display: block; width: calc(100% - 32px); margin: 4px 16px 16px; padding: 14px; background: var(--sage); color: white; border: none; border-radius: var(--radius); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; }
+
+/* HOME */
+.home-hero { background: var(--warm); padding: 20px 22px 18px; border-bottom: 1px solid var(--sand); }
+.home-greeting { font-size: 12px; color: var(--taupe); margin-bottom: 4px; }
+.home-title { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 600; color: var(--deep); line-height: 1.15; }
+.home-title em { font-style: italic; color: var(--rust); }
+.week-tag { display: inline-block; margin-top: 10px; font-size: 11px; font-weight: 500; padding: 4px 12px; border-radius: 20px; background: var(--sage-light); color: var(--sage-dark); }
+.progress-card { padding: 16px 18px; }
+.prog-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.prog-title { font-size: 13px; font-weight: 500; color: var(--deep); }
+.prog-phase { font-size: 11px; color: var(--taupe); }
+.prog-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+.prog-row:last-child { margin-bottom: 0; }
+.prog-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.prog-label { font-size: 12px; color: var(--brown); flex: 1; }
+.prog-bar-wrap { width: 80px; height: 5px; background: var(--sand); border-radius: 3px; overflow: hidden; }
+.prog-bar { height: 100%; border-radius: 3px; }
+.today-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 10px; }
+.today-title { font-size: 13px; font-weight: 500; color: var(--deep); }
+.today-count { font-size: 11px; color: var(--taupe); }
+.task-row { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--sand); cursor: pointer; transition: background 0.15s; }
+.task-row:active { background: var(--sand); }
+.task-check { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--taupe); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.task-check.done { background: var(--sage); border-color: var(--sage); }
+.checkmark { width: 7px; height: 4px; border-left: 1.5px solid white; border-bottom: 1.5px solid white; transform: rotate(-45deg) translateY(-1px); opacity: 0; transition: opacity 0.15s; }
+.task-check.done .checkmark { opacity: 1; }
+.task-label { font-size: 13px; color: var(--deep); flex: 1; line-height: 1.4; }
+.task-label.done { color: var(--taupe); text-decoration: line-through; }
+.learn-row { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-top: 1px solid var(--sand); cursor: pointer; transition: background 0.15s; }
+.learn-row:first-child { border-top: none; }
+.learn-row:active { background: var(--sand); }
+.learn-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.learn-info { flex: 1; }
+.learn-name { font-size: 13px; font-weight: 500; color: var(--deep); }
+.learn-meta { font-size: 11px; color: var(--taupe); margin-top: 2px; }
+.learn-arrow { font-size: 18px; color: var(--taupe); }
+
+/* PHASES */
+.phase-item { margin: 0 16px 12px; background: var(--warm); border-radius: var(--radius); border: 1px solid var(--sand); overflow: hidden; cursor: pointer; }
+.phase-item-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.phase-num { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; flex-shrink: 0; }
+.phase-item-body { flex: 1; }
+.phase-item-title { font-size: 14px; font-weight: 500; color: var(--deep); }
+.phase-item-weeks { font-size: 11px; color: var(--taupe); }
+.phase-item-bar { height: 3px; background: var(--sand); }
+.phase-item-fill { height: 100%; }
+.detail-back { display: flex; align-items: center; gap: 6px; background: none; border: none; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; color: var(--sage); padding: 14px 22px 0; cursor: pointer; }
+.phase-hero-block { margin: 12px 16px; padding: 20px; border-radius: var(--radius); }
+.hero-eyebrow { font-size: 10px; font-weight: 500; letter-spacing: 1.5px; margin-bottom: 6px; }
+.hero-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 600; line-height: 1.25; margin-bottom: 8px; }
+.hero-desc { font-size: 12px; line-height: 1.7; }
+.action-block { padding: 14px 16px; }
+.action-title { font-size: 12px; font-weight: 500; color: var(--deep); margin-bottom: 6px; }
+.action-body { font-size: 12px; color: var(--brown); line-height: 1.7; }
+.action-divider { border: none; border-top: 1px solid var(--sand); margin: 0; }
+.metric-block { margin: 0 16px 12px; padding: 14px 16px; background: var(--warm); border-radius: var(--radius); border: 1px solid var(--sand); display: flex; gap: 10px; align-items: flex-start; }
+.metric-lbl { font-size: 10px; font-weight: 500; letter-spacing: 1px; color: var(--taupe); white-space: nowrap; margin-top: 2px; }
+.metric-text { font-size: 12px; color: var(--brown); line-height: 1.6; }
+
+/* PEOPLE */
+.insight-banner { margin: 14px 16px 4px; padding: 14px 16px; background: var(--sage-light); border-radius: var(--radius); border: 1px solid var(--sage-mid); font-size: 12px; color: var(--sage-dark); line-height: 1.6; }
+.insight-banner strong { font-weight: 500; }
+.ring-block { margin: 0 16px 10px; border-radius: var(--radius); border: 1px solid var(--sand); padding: 14px 16px; }
+.ring-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.ring-title { font-size: 13px; font-weight: 500; }
+.ring-count { font-size: 11px; }
+.chips-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.person-chip { display: flex; align-items: center; gap: 5px; padding: 4px 6px 4px 5px; border-radius: 24px; border: 1px solid var(--sand); background: var(--warm); }
+.avatar { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 500; }
+.chip-name { font-size: 11px; color: var(--deep); }
+.chip-remove { width: 16px; height: 16px; border-radius: 50%; background: rgba(0,0,0,0.1); color: var(--brown); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 9px; flex-shrink: 0; transition: background 0.15s; font-family: monospace; line-height: 1; }
+.chip-remove:hover { background: #E24B4A; color: white; }
+.add-btn { display: flex; align-items: center; gap: 6px; padding: 5px 12px 5px 8px; border-radius: 24px; border: 1px dashed var(--taupe); background: none; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 11px; color: var(--taupe); }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(61,43,31,0.4); z-index: 30; display: none; align-items: flex-end; border-radius: 48px; }
+.modal-backdrop.open { display: flex; }
+.modal-sheet { width: 100%; background: var(--warm); border-radius: 24px 24px 0 0; padding: 20px 20px 40px; }
+.modal-handle { width: 40px; height: 4px; background: var(--sand); border-radius: 2px; margin: 0 auto 20px; }
+.modal-title { font-size: 16px; font-weight: 500; color: var(--deep); margin-bottom: 16px; }
+.modal-input { width: 100%; padding: 12px 14px; border: 1px solid var(--sand); border-radius: 10px; background: var(--cream); font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--deep); outline: none; margin-bottom: 10px; }
+.modal-input:focus { border-color: var(--sage); }
+.ring-select { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.ring-opt { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--sand); font-size: 12px; color: var(--brown); background: none; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+.ring-opt.selected { background: var(--sage-light); border-color: var(--sage); color: var(--sage-dark); }
+
+/* MORE TRAY */
+.more-row { display:flex; align-items:center; gap:14px; padding:13px 0; border-top:1px solid var(--sand); cursor:pointer; transition:opacity 0.15s; }
+.more-row:first-of-type { border-top:none; }
+.more-row:active { opacity:0.7; }
+.more-icon { width:40px; height:40px; border-radius:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.more-info { flex:1; }
+.more-title { font-size:14px; font-weight:500; color:var(--deep); }
+.more-sub { font-size:11px; color:var(--taupe); margin-top:2px; }
+.more-arrow { font-size:20px; color:var(--taupe); }
+
+/* MORE TRAY */
+.more-row { display:flex; align-items:center; gap:14px; padding:13px 0; border-top:1px solid var(--sand); cursor:pointer; transition:opacity 0.15s; }
+.more-row:first-of-type { border-top:none; }
+.more-row:active { opacity:0.7; }
+.more-icon { width:40px; height:40px; border-radius:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.more-info { flex:1; }
+.more-title { font-size:14px; font-weight:500; color:var(--deep); }
+.more-sub { font-size:11px; color:var(--taupe); margin-top:2px; }
+.more-arrow { font-size:20px; color:var(--taupe); }
+
+/* JOURNAL */
+.window-card { margin: 14px 16px 4px; padding: 14px 16px; background: var(--sage-light); border-radius: var(--radius); border: 1px solid var(--sage-mid); display: flex; align-items: center; gap: 12px; }
+.window-ico { width: 34px; height: 34px; border-radius: 9px; background: var(--sage-mid); display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+.window-info { font-size: 12px; color: var(--sage-dark); line-height: 1.5; }
+.window-info strong { font-weight: 500; }
+.park-card { padding: 14px 16px; }
+.park-lbl { font-size: 11px; color: var(--taupe); margin-bottom: 8px; }
+.park-textarea { width: 100%; background: var(--cream); border: 1px solid var(--sand); border-radius: 10px; padding: 10px 12px; font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--deep); resize: none; outline: none; min-height: 72px; line-height: 1.6; }
+.park-textarea:focus { border-color: var(--sage); }
+.park-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+.park-hint { font-size: 11px; color: var(--taupe); }
+.park-btn { padding: 7px 16px; background: var(--sage); color: white; border: none; border-radius: 9px; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500; cursor: pointer; }
+.thought-row { display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--sand); }
+.thought-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.thought-content { flex: 1; }
+.thought-text { font-size: 13px; color: var(--deep); line-height: 1.5; }
+.thought-time { font-size: 10px; color: var(--taupe); margin-top: 3px; }
+.thought-status { font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 8px; flex-shrink: 0; margin-top: 2px; }
+.s-deferred { background: var(--amber-light); color: var(--amber-dark); }
+.s-processed { background: var(--sage-light); color: var(--sage-dark); }
+
+/* MOOD */
+.mood-today-card { padding: 16px 18px; }
+.mood-prompt { font-size: 13px; font-weight: 500; color: var(--deep); margin-bottom: 3px; }
+.mood-sub { font-size: 11px; color: var(--taupe); margin-bottom: 16px; }
+.mood-scale { display: flex; gap: 5px; margin-bottom: 8px; }
+.mood-btn { flex: 1; padding: 10px 0; border-radius: 10px; border: 1.5px solid var(--sand); background: var(--cream); font-size: 12px; font-weight: 500; color: var(--brown); cursor: pointer; transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
+.mood-btn:active { transform: scale(0.9); }
+.mood-scale-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--taupe); }
+.mood-saved-banner { display: none; align-items: center; gap: 8px; padding: 10px 12px; background: var(--sage-light); border-radius: 10px; font-size: 12px; color: var(--sage-dark); font-weight: 500; margin-top: 12px; }
+.mood-chart-wrap { padding: 14px 16px 12px; }
+.mood-chart-title { font-size: 12px; font-weight: 500; color: var(--deep); margin-bottom: 10px; }
+.mood-svg { width: 100%; display: block; overflow: visible; }
+.reg-card { margin: 0 16px 12px; border-radius: var(--radius); border: 1px solid var(--sand); overflow: hidden; background: var(--warm); }
+.reg-header { padding: 12px 16px; display: flex; align-items: center; gap: 10px; }
+.reg-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; background: white; }
+.reg-title { font-size: 13px; font-weight: 500; color: var(--deep); }
+.reg-result { font-size: 11px; color: var(--taupe); margin-top: 2px; }
+.reg-body { padding: 12px 16px 14px; font-size: 12px; color: var(--brown); line-height: 1.7; border-top: 1px solid var(--sand); }
+.reg-body strong { font-weight: 500; color: var(--deep); }
+.mood-log-row { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-top: 1px solid var(--sand); }
+.mood-log-date { width: 36px; text-align: center; flex-shrink: 0; }
+.mood-log-d { font-size: 15px; font-weight: 500; color: var(--deep); line-height: 1; }
+.mood-log-day { font-size: 9px; color: var(--taupe); }
+.mood-log-bar-wrap { flex: 1; height: 6px; background: var(--sand); border-radius: 3px; overflow: hidden; }
+.mood-log-bar { height: 100%; border-radius: 3px; }
+.mood-log-score { font-size: 13px; font-weight: 500; width: 20px; text-align: right; flex-shrink: 0; }
+
+/* HISTORY */
+.stats-row { display: flex; gap: 8px; padding: 14px 16px 4px; }
+.stat-box { flex: 1; background: var(--warm); border-radius: 12px; border: 1px solid var(--sand); padding: 12px; text-align: center; }
+.stat-num { font-size: 24px; font-weight: 500; line-height: 1; margin-bottom: 4px; }
+.stat-lbl { font-size: 10px; color: var(--taupe); line-height: 1.3; }
+.heatmap-wrap { padding: 14px 16px; }
+.heatmap-title { font-size: 12px; font-weight: 500; color: var(--deep); margin-bottom: 10px; }
+.hm-days { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; margin-bottom: 3px; }
+.hm-day-lbl { font-size: 9px; color: var(--taupe); text-align: center; }
+.hm-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+.hm-cell { aspect-ratio: 1; border-radius: 3px; }
+.h0{background:var(--sand)} .h1{background:var(--sage-mid)} .h2{background:#5DCAA5} .h3{background:var(--sage)}
+.log-row { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--sand); }
+.log-date { width: 32px; text-align: center; flex-shrink: 0; }
+.log-d-num { font-size: 16px; font-weight: 500; color: var(--deep); line-height: 1; }
+.log-d-day { font-size: 9px; color: var(--taupe); }
+.log-body { flex: 1; }
+.log-chips { display: flex; gap: 5px; margin-bottom: 4px; flex-wrap: wrap; }
+.log-chip { font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: 8px; }
+.lc-g{background:var(--sage-light);color:var(--sage-dark)} .lc-b{background:var(--blue-light);color:var(--blue-dark)} .lc-x{background:#F1EFE8;color:var(--taupe)}
+.log-note { font-size: 11px; color: var(--taupe); line-height: 1.4; }
+.log-score { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; flex-shrink: 0; }
+.ls-full{background:var(--sage-light);color:var(--sage-dark)} .ls-part{background:var(--amber-light);color:var(--amber-dark)}
+
+/* LEARN */
+.learn-article { padding: 20px; }
+.learn-article h2 { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 600; color: var(--deep); line-height: 1.25; margin-bottom: 12px; }
+.learn-article p { font-size: 14px; color: var(--brown); line-height: 1.8; margin-bottom: 14px; }
+.learn-article strong { font-weight: 500; color: var(--deep); }
+.learn-tag-row { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+
+@media(max-width:430px){body{padding:0}.phone{border-radius:0;min-height:100vh;max-width:100%;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="phone" id="app">
+  <div class="status"><span id="clock">9:41</span><div class="notch"></div><span>●●●</span></div>
+
+  <!-- HOME -->
+  <div class="screen active" id="s-home">
+    <div class="home-hero">
+      <div class="home-greeting" id="greeting">Good morning</div>
+      <div class="home-title">Finding Your <em>Way Back</em></div>
+      <div class="week-tag">Week 3 of 8+</div>
+    </div>
+    <div class="sec-label">YOUR PROGRESS</div>
+    <div class="card"><div class="progress-card">
+      <div class="prog-header"><span class="prog-title">Overall journey</span><span class="prog-phase">Phase 2 of 4</span></div>
+      <div class="prog-row"><div class="prog-dot" style="background:var(--sage)"></div><span class="prog-label">Break isolation</span><div class="prog-bar-wrap"><div class="prog-bar" style="width:100%;background:var(--sage)"></div></div></div>
+      <div class="prog-row"><div class="prog-dot" style="background:var(--blue)"></div><span class="prog-label">Quiet the mind</span><div class="prog-bar-wrap"><div class="prog-bar" style="width:55%;background:var(--blue)"></div></div></div>
+      <div class="prog-row"><div class="prog-dot" style="background:var(--gray-light)"></div><span class="prog-label">Rebuild your people</span><div class="prog-bar-wrap"><div class="prog-bar" style="width:10%;background:var(--gray-light)"></div></div></div>
+      <div class="prog-row"><div class="prog-dot" style="background:var(--gray-light)"></div><span class="prog-label">Deepen connections</span><div class="prog-bar-wrap"><div class="prog-bar" style="width:0%;background:var(--gray-light)"></div></div></div>
+    </div></div>
+    <div class="sec-label">TODAY'S CHECK-IN</div>
+    <div class="card">
+      <div class="today-header"><span class="today-title">Tasks</span><span class="today-count" id="task-count">0 of 3 done</span></div>
+      <div class="task-row" onclick="toggleTask(0)"><div class="task-check" id="tc0"><div class="checkmark"></div></div><span class="task-label" id="tl0">Morning worry window (15 min)</span><span class="pill pill-blue">Worry</span></div>
+      <div class="task-row" onclick="toggleTask(1)"><div class="task-check" id="tc1"><div class="checkmark"></div></div><span class="task-label" id="tl1">Text or call one person today</span><span class="pill pill-sage">Social</span></div>
+      <div class="task-row" onclick="toggleTask(2)"><div class="task-check" id="tc2"><div class="checkmark"></div></div><span class="task-label" id="tl2">Log your deferred thought count</span><span class="pill pill-amber">Track</span></div>
+    </div>
+    <div class="sec-label">LEARN</div>
+    <div class="card">
+      <div class="learn-row" onclick="openLearn(0)"><div class="learn-icon" style="background:var(--sage-light)">🧠</div><div class="learn-info"><div class="learn-name">Why isolation feels safe</div><div class="learn-meta">Behavioral Activation · 3 min</div></div><div class="learn-arrow">›</div></div>
+      <div class="learn-row" onclick="openLearn(1)"><div class="learn-icon" style="background:var(--blue-light)">💬</div><div class="learn-info"><div class="learn-name">What is a bid for connection?</div><div class="learn-meta">Gottman Method · 4 min</div></div><div class="learn-arrow">›</div></div>
+      <div class="learn-row" onclick="openLearn(2)"><div class="learn-icon" style="background:var(--amber-light)">🗺️</div><div class="learn-info"><div class="learn-name">Mapping your social convoy</div><div class="learn-meta">Dunbar's Number · 5 min</div></div><div class="learn-arrow">›</div></div>
+      <div class="learn-row" onclick="openLearn(3)"><div class="learn-icon" style="background:var(--rust-light)">⏰</div><div class="learn-info"><div class="learn-name">How worry scheduling works</div><div class="learn-meta">CBT Technique · 3 min</div></div><div class="learn-arrow">›</div></div>
+      <div class="learn-row" onclick="goTo('phases')"><div class="learn-icon" style="background:var(--sage-light)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#1D9E75" stroke-width="1.5"/><path d="M12 7v5l3 2" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="learn-info"><div class="learn-name">Your phases</div><div class="learn-meta">Four research-backed steps · Full guide</div></div><div class="learn-arrow">›</div></div>
+    </div>
+  </div>
+
+  <!-- PHASES -->
+  <div class="screen" id="s-phases">
+    <div id="phase-list-view">
+      <div class="scr-header"><div class="scr-h1">Your phases</div><div class="scr-sub">Four steps, your pace</div></div>
+      <div style="height:10px"></div>
+      <div class="phase-item" onclick="openPhase(0)"><div class="phase-item-header"><div class="phase-num" style="background:var(--sage-light);color:var(--sage-dark)">1</div><div class="phase-item-body"><div class="phase-item-title">Break the Isolation</div><div class="phase-item-weeks">Weeks 1–2 · Behavioral Activation</div></div><span class="pill pill-sage">Done</span></div><div class="phase-item-bar"><div class="phase-item-fill" style="width:100%;background:var(--sage)"></div></div></div>
+      <div class="phase-item" onclick="openPhase(1)"><div class="phase-item-header"><div class="phase-num" style="background:var(--blue-light);color:var(--blue-dark)">2</div><div class="phase-item-body"><div class="phase-item-title">Quiet the Mind</div><div class="phase-item-weeks">Weeks 2–4 · Worry Scheduling</div></div><span class="pill pill-blue">Active</span></div><div class="phase-item-bar"><div class="phase-item-fill" style="width:55%;background:var(--blue)"></div></div></div>
+      <div class="phase-item" onclick="openPhase(2)"><div class="phase-item-header"><div class="phase-num" style="background:#F1EFE8;color:var(--taupe)">3</div><div class="phase-item-body"><div class="phase-item-title">Rebuild Your People</div><div class="phase-item-weeks">Weeks 3–8 · Dunbar's Number</div></div><span class="pill pill-gray">Starting</span></div><div class="phase-item-bar"><div class="phase-item-fill" style="width:10%;background:var(--gray-light)"></div></div></div>
+      <div class="phase-item" onclick="openPhase(3)"><div class="phase-item-header"><div class="phase-num" style="background:var(--amber-light);color:var(--amber-dark)">4</div><div class="phase-item-body"><div class="phase-item-title">Deepen Connections</div><div class="phase-item-weeks">Week 8+ · Gottman Bidding</div></div><span class="pill pill-gray">Upcoming</span></div><div class="phase-item-bar"><div class="phase-item-fill" style="width:0%;background:var(--amber)"></div></div></div>
+    </div>
+    <div id="phase-detail-view" style="display:none">
+      <button class="detail-back" onclick="closePhase()">‹ All phases</button>
+      <div id="phase-detail-content"></div>
+    </div>
+  </div>
+
+  <!-- PEOPLE -->
+  <div class="screen" id="s-people">
+    <div class="scr-header"><div class="scr-h1">Your people</div><div class="scr-sub">Based on Dunbar's social layers</div></div>
+    <div class="insight-banner"><strong>Inner circle needs attention.</strong> You have <span id="inner-count">1</span> of 5 close people.</div>
+    <div id="rings-container"></div>
+    <div style="height:8px"></div>
+  </div>
+
+  <!-- JOURNAL -->
+  <div class="screen" id="s-journal">
+    <div class="scr-header"><div class="scr-h1">Thought journal</div><div class="scr-sub">Park thoughts for your worry window</div></div>
+    <div class="window-card"><div class="window-ico">⏰</div><div class="window-info"><strong>Worry window: 5:00 PM</strong><br><span id="parked-count">0</span> thoughts parked today</div></div>
+    <div class="sec-label">PARK A THOUGHT</div>
+    <div class="card"><div class="park-card">
+      <div class="park-lbl">What just came up?</div>
+      <textarea class="park-textarea" id="park-input" placeholder="Write it here — you'll return to it at 5pm..."></textarea>
+      <div class="park-foot"><span class="park-hint">Saved for your worry window</span><button class="park-btn" onclick="parkThought()">Park it</button></div>
+    </div></div>
+    <div class="sec-label">PARKED THOUGHTS</div>
+    <div class="card" id="thoughts-list"><div style="padding:20px;text-align:center;font-size:13px;color:var(--taupe)">No thoughts parked yet today.</div></div>
+  </div>
+
+  <!-- MOOD -->
+  <div class="screen" id="s-mood">
+    <div class="scr-header"><div class="scr-h1">Mood tracker</div><div class="scr-sub">Rate daily · see your trend</div></div>
+
+    <div class="sec-label">TODAY'S RATING</div>
+    <div class="card"><div style="padding:16px 18px;">
+      <div style="font-size:13px;font-weight:500;color:var(--deep);margin-bottom:3px;">How are you feeling today?</div>
+      <div style="font-size:11px;color:var(--taupe);margin-bottom:14px;">Tap a number — 1 is struggling, 10 is thriving</div>
+      <div style="display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-bottom:8px;" id="mood-grid"></div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--taupe)"><span>Struggling</span><span>Thriving</span></div>
+      <div id="mood-saved-msg" style="display:none;align-items:center;gap:8px;padding:10px 12px;background:var(--sage-light);border-radius:10px;font-size:12px;color:var(--sage-dark);font-weight:500;margin-top:12px;"><span>✓</span> <span id="mood-saved-text">Rating saved</span></div>
+    </div></div>
+
+    <div class="sec-label">PAST 4 WEEKS</div>
+    <div class="card"><div style="padding:14px 16px;">
+      <div style="font-size:12px;font-weight:500;color:var(--deep);margin-bottom:10px;">Daily mood log</div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px;" id="mood-hm-days"></div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;" id="mood-hm-grid"></div>
+      <div style="display:flex;gap:12px;margin-top:10px;align-items:center;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--taupe);"><div style="width:10px;height:10px;border-radius:2px;background:var(--sand)"></div> No data</div>
+        <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--taupe);"><div style="width:10px;height:10px;border-radius:2px;background:#E24B4A"></div> 1–3</div>
+        <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--taupe);"><div style="width:10px;height:10px;border-radius:2px;background:#C9A84C"></div> 4–5</div>
+        <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--taupe);"><div style="width:10px;height:10px;border-radius:2px;background:#5DCAA5"></div> 6–7</div>
+        <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--taupe);"><div style="width:10px;height:10px;border-radius:2px;background:#1D9E75"></div> 8–10</div>
+      </div>
+    </div></div>
+
+    <div class="sec-label">WEEKLY AVERAGES &amp; TREND</div>
+    <div class="card"><div style="padding:14px 16px 12px;">
+      <div style="font-size:12px;font-weight:500;color:var(--deep);margin-bottom:10px;">Mood over time</div>
+      <svg id="mood-svg" style="width:100%;display:block;overflow:visible;" viewBox="0 0 300 150"></svg>
+    </div></div>
+
+    <div class="sec-label">PROGRESS ANALYSIS</div>
+    <div class="card" id="reg-card" style="overflow:hidden;"></div>
+    <div style="height:8px"></div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="screen" id="s-history">
+    <div class="scr-header"><div class="scr-h1">Your history</div><div class="scr-sub">Week 3 · March 2026</div></div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-num" style="color:var(--amber)">12</div><div class="stat-lbl">day streak</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--sage)" id="social-count">5</div><div class="stat-lbl">social<br>touchpoints</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--blue)">34</div><div class="stat-lbl">thoughts<br>deferred</div></div>
+    </div>
+    <div class="sec-label">ACTIVITY · PAST 4 WEEKS</div>
+    <div class="card"><div class="heatmap-wrap"><div class="heatmap-title">Check-in consistency</div><div class="hm-days" id="hm-days"></div><div class="hm-grid" id="hm-grid"></div></div></div>
+    <div class="sec-label">RECENT DAYS</div>
+    <div class="card" id="log-list"></div>
+  </div>
+
+  <!-- GOTTMAN CONNECTION LOG -->
+  <div class="screen" id="s-gottman">
+    <div class="scr-header">
+      <div class="scr-h1">Connection log</div>
+      <div class="scr-sub">Gottman bidding framework · track turning toward</div>
+    </div>
+
+    <div style="margin:14px 16px 4px;padding:14px 16px;background:var(--amber-light);border-radius:var(--radius);border:1px solid #FAC775;font-size:12px;color:var(--amber-dark);line-height:1.6;">
+      <strong style="font-weight:500;">The goal: 80% turn-toward rate.</strong> After any social interaction, log whether you turned toward at least one bid. Small moments build trust over time.
+    </div>
+
+    <div class="sec-label">LOG AN INTERACTION</div>
+    <div class="card"><div style="padding:14px 16px;">
+      <div style="font-size:11px;color:var(--taupe);margin-bottom:8px;">Who did you interact with?</div>
+      <input id="g-person" class="modal-input" style="margin-bottom:12px;" placeholder="e.g. Sam, a colleague, a friend..." />
+      <div style="font-size:11px;color:var(--taupe);margin-bottom:8px;">Did you turn toward at least one bid?</div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button class="g-choice" id="g-yes" onclick="selectTurnToward(true)" style="flex:1;padding:10px;border-radius:10px;border:1.5px solid var(--sand);background:var(--cream);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--brown);cursor:pointer;transition:all 0.15s;">
+          Yes — turned toward
+        </button>
+        <button class="g-choice" id="g-no" onclick="selectTurnToward(false)" style="flex:1;padding:10px;border-radius:10px;border:1.5px solid var(--sand);background:var(--cream);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--brown);cursor:pointer;transition:all 0.15s;">
+          No — missed it
+        </button>
+      </div>
+      <div style="font-size:11px;color:var(--taupe);margin-bottom:8px;">Optional note</div>
+      <textarea id="g-note" class="park-textarea" style="min-height:52px;" placeholder="What happened? What did the bid look like?"></textarea>
+      <button class="btn-primary" style="margin:12px 0 0;width:100%;" onclick="logInteraction()">Save interaction</button>
+    </div></div>
+
+    <div class="sec-label">YOUR PROGRESS</div>
+    <div class="card"><div style="padding:14px 16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:500;color:var(--deep);">Turn-toward rate</div>
+        <div style="font-size:20px;font-weight:500;color:var(--amber);" id="g-rate">—</div>
+      </div>
+      <div style="height:8px;background:var(--sand);border-radius:4px;overflow:hidden;margin-bottom:6px;">
+        <div id="g-rate-bar" style="height:100%;border-radius:4px;background:var(--amber);width:0%;transition:width 0.5s ease;"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--taupe);">
+        <span>0%</span><span style="color:var(--amber);font-weight:500;">Target: 80%</span><span>100%</span>
+      </div>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--sand);font-size:11px;color:var(--taupe);" id="g-summary">Log your first interaction to start tracking.</div>
+    </div></div>
+
+    <div class="sec-label">RECENT INTERACTIONS</div>
+    <div class="card" id="g-log"><div style="padding:20px;text-align:center;font-size:13px;color:var(--taupe);">No interactions logged yet.</div></div>
+    <div style="height:8px"></div>
+  </div>
+
+  <!-- LEARN -->
+  <div class="screen" id="s-learn">
+    <div style="padding:14px 22px 0"><button class="detail-back" style="padding:0;margin-bottom:8px" onclick="closeLearn()">‹ Back</button></div>
+    <div id="learn-content"></div>
+  </div>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <button class="nav-btn active" id="nb-home" onclick="goTo('home')">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M3 12l9-9 9 9M5 10v9a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1v-9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Home
+    </button>
+    <button class="nav-btn" id="nb-people" onclick="goTo('people')">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M3 20c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="17" cy="10" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M17 14c1.657 0 3 1.343 3 3v1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>People
+    </button>
+    <button class="nav-btn" id="nb-mood" onclick="goTo('mood')">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 14.5s1 1.5 3.5 1.5 3.5-1.5 3.5-1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/><circle cx="14.5" cy="10" r="1" fill="currentColor"/></svg>Mood
+    </button>
+    <button class="nav-btn" id="nb-history" onclick="goTo('history')">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="4" height="14" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="10" y="9" width="4" height="10" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="17" y="3" width="4" height="16" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>History
+    </button>
+    <button class="nav-btn" id="nb-more" onclick="openMore()">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>More
+    </button>
+  </nav>
+
+  <!-- MORE TRAY -->
+  <div class="modal-backdrop" id="more-tray" onclick="closeMoreTray(event)">
+    <div class="modal-sheet" style="padding-bottom:32px;">
+      <div class="modal-handle"></div>
+      <div style="font-size:10px;font-weight:500;letter-spacing:1.5px;color:var(--taupe);margin-bottom:14px;">MORE</div>
+      <div class="more-row" onclick="goToFromMore('journal')">
+        <div class="more-icon" style="background:var(--blue-light);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="2" stroke="#378ADD" stroke-width="1.5"/><path d="M9 8h6M9 12h6M9 16h4" stroke="#378ADD" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="more-info">
+          <div class="more-title">Thought journal</div>
+          <div class="more-sub">Park thoughts for your worry window</div>
+        </div>
+        <div class="more-arrow">›</div>
+      </div>
+      <div class="more-row" onclick="goToFromMore('gottman')">
+        <div class="more-icon" style="background:var(--amber-light);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 21C12 21 4 13.5 4 8.5a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 5-8 12.5-8 12.5z" stroke="#C9A84C" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="more-info">
+          <div class="more-title">Connection log</div>
+          <div class="more-sub">Track turning toward after interactions</div>
+        </div>
+        <div class="more-arrow">›</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="add-modal" onclick="closeModal(event)">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Add someone to your network</div>
+      <input class="modal-input" id="person-name" placeholder="Their name" />
+      <div style="font-size:11px;color:var(--taupe);margin-bottom:8px;">Which ring?</div>
+      <div class="ring-select">
+        <button class="ring-opt selected" onclick="selectRing('inner',this)">Inner circle</button>
+        <button class="ring-opt" onclick="selectRing('close',this)">Close friends</button>
+        <button class="ring-opt" onclick="selectRing('active',this)">Active contacts</button>
+      </div>
+      <button class="btn-primary" style="margin:0" onclick="addPerson()">Add person</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var S = {
+  tasks: [false,false,false],
+  thoughts: [],
+  selectedRing: 'inner',
+  people: {
+    inner: [{name:'Jamie',initials:'JL'}],
+    close: [{name:'Sam',initials:'SR'},{name:'Alex',initials:'AK'},{name:'Maya',initials:'ML'},{name:'Ryan',initials:'RP'}],
+    active: [{name:'Tom',initials:'TW'},{name:'Nina',initials:'NB'}]
+  },
+  todayMood: null,
+  gottmanTurnToward: null,
+  interactions: []
+};
+
+// CLOCK
+function updateClock() {
+  var n=new Date(),h=n.getHours(),m=n.getMinutes();
+  document.getElementById('clock').textContent=h+':'+(m<10?'0':'')+m;
+  document.getElementById('greeting').textContent=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+}
+updateClock(); setInterval(updateClock,30000);
+
+// NAV
+var SCREENS=['home','phases','people','mood','history','learn','journal','gottman'];
+function goTo(name) {
+  for(var i=0;i<SCREENS.length;i++){
+    var el=document.getElementById('s-'+SCREENS[i]);
+    if(el) el.classList.remove('active');
+    var nb=document.getElementById('nb-'+SCREENS[i]);
+    if(nb) nb.classList.remove('active');
+  }
+  var nbMore=document.getElementById('nb-more');
+  if(name==='journal'||name==='gottman') nbMore.classList.add('active');
+  else nbMore.classList.remove('active');
+  document.getElementById('s-'+name).classList.add('active');
+  var nb=document.getElementById('nb-'+name); if(nb) nb.classList.add('active');
+  if(name==='people') renderPeople();
+  if(name==='history') renderHistory();
+  if(name==='journal') renderThoughts();
+  if(name==='mood') renderMood();
+  if(name==='gottman') renderGottman();
+  if(name==='phases'){document.getElementById('phase-list-view').style.display='';document.getElementById('phase-detail-view').style.display='none';}
+}
+function openMore(){
+  document.getElementById('more-tray').classList.add('open');
+  document.getElementById('nb-more').classList.add('active');
+}
+function closeMoreTray(e){
+  if(e.target===document.getElementById('more-tray')){
+    document.getElementById('more-tray').classList.remove('open');
+    var anyMainActive=false;
+    ['home','people','mood','history'].forEach(function(s){if(document.getElementById('s-'+s).classList.contains('active')) anyMainActive=true;});
+    if(anyMainActive) document.getElementById('nb-more').classList.remove('active');
+  }
+}
+function goToFromMore(name){
+  document.getElementById('more-tray').classList.remove('open');
+  goTo(name);
+}
+
+// TASKS
+function toggleTask(i) {
+  S.tasks[i]=!S.tasks[i];
+  document.getElementById('tc'+i).classList.toggle('done',S.tasks[i]);
+  document.getElementById('tl'+i).classList.toggle('done',S.tasks[i]);
+  var done=S.tasks.filter(function(t){return t;}).length;
+  document.getElementById('task-count').textContent=done+' of 3 done';
+}
+
+// PHASES
+var phaseData=[
+  {color:'sage',weeks:'Weeks 1–2',fw:'BEHAVIORAL ACTIVATION',title:'Break the Isolation',desc:"When you're grieving, withdrawing feels natural — but isolation feeds the pain. This phase is about gentle, non-negotiable movement toward other people.",actions:[{t:'Schedule 2 touchpoints/week',b:'Put two social interactions in your calendar like appointments.'},{t:'Start small',b:'Low-effort contact counts. A text to an old friend. Saying yes to one invitation.'},{t:"Don't wait to feel ready",b:'The feeling follows the action. This is the core insight of behavioral activation.'}],metric:'Did you hit your 2 touchpoints this week? Yes or no.'},
+  {color:'blue',weeks:'Weeks 2–4',fw:'WORRY SCHEDULING (CBT)',title:'Quiet the Mind',desc:"The thoughts don't stop on their own — but you can teach your brain when to have them.",actions:[{t:'Set your worry window',b:'Pick a fixed 15–20 minute slot each day — same time, same place.'},{t:"Defer, don't suppress",b:'When thoughts intrude, say: "Not now — I\'ll think about this at 5."'},{t:'Honour the window',b:"During your window, let yourself think freely. When time's up, close it deliberately."}],metric:'Note how many times you successfully deferred a thought each day.'},
+  {color:'gray',weeks:'Weeks 3–8',fw:"DUNBAR'S NUMBER",title:'Rebuild Your People',desc:'Research shows we each have a natural social architecture — roughly 5 intimate, 15 close, 50 active.',actions:[{t:'Map your convoy',b:'Use the People tab to place your contacts across the three rings.'},{t:'Move people inward',b:"You don't need new people. Close-ring contacts can become inner circle with sustained contact."},{t:'Aim for variety',b:'Someone who makes you laugh. Someone who listens. Someone who gets you out of the house.'}],metric:'Can you name 3 people in your inner circle by week 8?'},
+  {color:'amber',weeks:'Week 8+',fw:"GOTTMAN'S BIDDING FRAMEWORK",title:'Deepen Connections',desc:"Trust and intimacy aren't built in big moments — they're built in tiny, repeated ones.",actions:[{t:'Notice bids',b:'A "bid" is any attempt to connect — a comment, a question, sharing something small.'},{t:'Turn toward',b:'Respond, engage, acknowledge. Even "oh really, tell me more" is enough.'},{t:'Make your own bids',b:'Share a small thing about your day. Let people in a little at a time.'}],metric:'Aim for 80% of bids responded to over two weeks.'}
+];
+var phaseStyles={sage:{bg:'var(--sage-light)',border:'var(--sage-mid)',ey:'var(--sage-dark)',title:'#085041',desc:'#0F6E56'},blue:{bg:'var(--blue-light)',border:'#B5D4F4',ey:'var(--blue-dark)',title:'#042C53',desc:'#185FA5'},gray:{bg:'#F1EFE8',border:'var(--sand)',ey:'var(--brown)',title:'var(--deep)',desc:'var(--brown)'},amber:{bg:'var(--amber-light)',border:'#FAC775',ey:'var(--amber-dark)',title:'#412402',desc:'var(--amber-dark)'}};
+function openPhase(i){
+  document.getElementById('phase-list-view').style.display='none';
+  document.getElementById('phase-detail-view').style.display='';
+  var p=phaseData[i],s=phaseStyles[p.color];
+  var h='<div class="phase-hero-block" style="background:'+s.bg+';border:1px solid '+s.border+'"><div class="hero-eyebrow" style="color:'+s.ey+'">'+p.weeks+' · '+p.fw+'</div><div class="hero-title" style="color:'+s.title+'">'+p.title+'</div><div class="hero-desc" style="color:'+s.desc+'">'+p.desc+'</div></div><div class="sec-label">ACTIONS</div><div class="card">';
+  for(var j=0;j<p.actions.length;j++){h+=(j?'<hr class="action-divider">':'')+'<div class="action-block"><div class="action-title">'+p.actions[j].t+'</div><div class="action-body">'+p.actions[j].b+'</div></div>';}
+  h+='</div><div class="metric-block"><span class="metric-lbl">TRACK</span><span class="metric-text">'+p.metric+'</span></div><div style="height:8px"></div>';
+  document.getElementById('phase-detail-content').innerHTML=h;
+}
+function closePhase(){document.getElementById('phase-list-view').style.display='';document.getElementById('phase-detail-view').style.display='none';}
+
+// PEOPLE
+var ringColors={inner:{bg:'#9FE1CB',text:'#085041',wrap:'var(--sage-light)',border:'var(--sage-mid)',title:'var(--sage-dark)',count:'#0F6E56'},close:{bg:'#B5D4F4',text:'#0C447C',wrap:'var(--blue-light)',border:'#B5D4F4',title:'var(--blue-dark)',count:'#185FA5'},active:{bg:'#D3D1C7',text:'#444441',wrap:'var(--warm)',border:'var(--sand)',title:'var(--deep)',count:'var(--taupe)'}};
+var ringLabels={inner:'Inner circle (5)',close:'Close friends (15)',active:'Active contacts (50)'};
+var ringLimits={inner:5,close:15,active:50};
+
+function removePerson(ring,idx){S.people[ring].splice(idx,1);renderPeople();}
+
+function renderPeople(){
+  var c=document.getElementById('rings-container'); c.innerHTML='';
+  ['inner','close','active'].forEach(function(ring){
+    var col=ringColors[ring],ppl=S.people[ring],div=document.createElement('div');
+    div.className='ring-block'; div.style.background=col.wrap; div.style.borderColor=col.border;
+    var chips=ppl.map(function(p,idx){return '<div class="person-chip"><div class="avatar" style="background:'+col.bg+';color:'+col.text+'">'+p.initials+'</div><span class="chip-name">'+p.name+'</span><button class="chip-remove" onclick="removePerson(\''+ring+'\','+idx+')">&#x2715;</button></div>';}).join('');
+    div.innerHTML='<div class="ring-header"><span class="ring-title" style="color:'+col.title+'">'+ringLabels[ring]+'</span><span class="ring-count" style="color:'+col.count+'">'+ppl.length+'/'+ringLimits[ring]+'</span></div><div class="chips-row">'+chips+'<button class="add-btn" onclick="openModal(\''+ring+'\')"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 3v8M3 7h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Add</button></div>';
+    c.appendChild(div);
+  });
+  document.getElementById('inner-count').textContent=S.people.inner.length;
+}
+function openModal(ring){S.selectedRing=ring;document.getElementById('person-name').value='';document.querySelectorAll('.ring-opt').forEach(function(b){b.classList.toggle('selected',b.textContent.toLowerCase().indexOf(ring)>=0);});document.getElementById('add-modal').classList.add('open');}
+function closeModal(e){if(e.target===document.getElementById('add-modal'))document.getElementById('add-modal').classList.remove('open');}
+function selectRing(ring,btn){S.selectedRing=ring;document.querySelectorAll('.ring-opt').forEach(function(b){b.classList.remove('selected');});btn.classList.add('selected');}
+function addPerson(){var name=document.getElementById('person-name').value.trim();if(!name)return;var initials=name.split(' ').map(function(w){return w[0].toUpperCase();}).join('').slice(0,2);S.people[S.selectedRing].push({name:name,initials:initials});document.getElementById('add-modal').classList.remove('open');renderPeople();}
+
+// JOURNAL
+function parkThought(){var txt=document.getElementById('park-input').value.trim();if(!txt)return;var n=new Date(),t=n.getHours()+':'+(n.getMinutes()<10?'0':'')+n.getMinutes();S.thoughts.unshift({text:txt,time:'Parked at '+t,status:'deferred'});document.getElementById('park-input').value='';document.getElementById('parked-count').textContent=S.thoughts.filter(function(t){return t.status==='deferred';}).length;renderThoughts();}
+function renderThoughts(){var list=document.getElementById('thoughts-list');if(!S.thoughts.length){list.innerHTML='<div style="padding:20px;text-align:center;font-size:13px;color:var(--taupe)">No thoughts parked yet today.</div>';return;}list.innerHTML=S.thoughts.map(function(t){return '<div class="thought-row"><div class="thought-dot" style="background:'+(t.status==='deferred'?'var(--blue)':'var(--sage)')+'"></div><div class="thought-content"><div class="thought-text">'+t.text+'</div><div class="thought-time">'+t.time+'</div></div><span class="thought-status '+(t.status==='deferred'?'s-deferred':'s-processed')+'">'+(t.status==='deferred'?'Deferred':'Processed')+'</span></div>';}).join('');}
+
+// MOOD
+var moodHistory=[
+  {d:'24',day:'TUE',score:3},{d:'25',day:'WED',score:2},{d:'26',day:'THU',score:4},{d:'27',day:'FRI',score:3},{d:'28',day:'SAT',score:5},{d:'01',day:'SUN',score:4},{d:'02',day:'MON',score:3},
+  {d:'03',day:'TUE',score:4},{d:'04',day:'WED',score:5},{d:'05',day:'THU',score:4},{d:'06',day:'FRI',score:6},{d:'07',day:'SAT',score:5},{d:'08',day:'SUN',score:6},{d:'09',day:'MON',score:5},
+  {d:'10',day:'TUE',score:5},{d:'11',day:'WED',score:7},{d:'12',day:'THU',score:6},{d:'13',day:'FRI',score:7},{d:'14',day:'SAT',score:6},{d:'15',day:'SUN',score:7},{d:'16',day:'MON',score:8},
+  {d:'17',day:'TUE',score:7},{d:'18',day:'WED',score:6},{d:'19',day:'THU',score:8},{d:'20',day:'FRI',score:7},{d:'21',day:'SAT',score:8}
+];
+
+function moodColor(s){return s<=3?'#E24B4A':s<=5?'#C9A84C':s<=7?'#5DCAA5':'#1D9E75';}
+
+function linReg(pts){
+  var n=pts.length; if(n<2) return {slope:0,intercept:0,r2:0};
+  var sx=0,sy=0,sxy=0,sx2=0;
+  for(var i=0;i<n;i++){sx+=pts[i].x;sy+=pts[i].y;sxy+=pts[i].x*pts[i].y;sx2+=pts[i].x*pts[i].x;}
+  var slope=(n*sxy-sx*sy)/(n*sx2-sx*sx);
+  var intercept=(sy-slope*sx)/n;
+  var my=sy/n,sst=0,ssr=0;
+  for(var i=0;i<n;i++){sst+=Math.pow(pts[i].y-my,2);ssr+=Math.pow(pts[i].y-(slope*pts[i].x+intercept),2);}
+  return {slope:slope,intercept:intercept,r2:sst===0?0:1-ssr/sst};
+}
+
+function getWeeklyAvgs(){
+  var all=moodHistory.slice();
+  if(S.todayMood!==null) all.push({score:S.todayMood});
+  var weeks=[];
+  for(var i=0;i<all.length;i+=7){
+    var chunk=all.slice(i,i+7),sum=0;
+    for(var j=0;j<chunk.length;j++) sum+=chunk[j].score;
+    weeks.push(parseFloat((sum/chunk.length).toFixed(1)));
+  }
+  return weeks;
+}
+
+function buildMoodGrid(){
+  // Rating grid 1-10
+  var g=document.getElementById('mood-grid');
+  if(!g||g.children.length>0) return;
+  for(var i=1;i<=10;i++){
+    var cell=document.createElement('div');
+    cell.setAttribute('data-v',i);
+    cell.style.cssText='aspect-ratio:1;border-radius:6px;background:var(--sand);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--brown);cursor:pointer;transition:all 0.15s;border:2px solid transparent;';
+    cell.textContent=i;
+    cell.addEventListener('click',(function(v,el){return function(){selectMood(v,el);};})(i,cell));
+    g.appendChild(cell);
+  }
+}
+
+function selectMood(score, clickedEl){
+  S.todayMood=score;
+  // Reset all cells
+  var cells=document.getElementById('mood-grid').children;
+  for(var i=0;i<cells.length;i++){
+    var v=i+1, col=moodColor(v), sel=(v===score);
+    cells[i].style.background=sel?col:'var(--sand)';
+    cells[i].style.color=sel?'white':'var(--brown)';
+    cells[i].style.borderColor=sel?col:'transparent';
+    cells[i].style.transform=sel?'scale(1.1)':'scale(1)';
+  }
+  var msg=document.getElementById('mood-saved-msg');
+  document.getElementById('mood-saved-text').textContent='Rated '+score+'/10 today — '+getMoodLabel(score);
+  msg.style.display='flex';
+  drawMoodHeatmap();
+  drawChart();
+  drawReg();
+}
+
+function getMoodLabel(s){return s<=2?'really struggling':s<=4?'difficult day':s<=6?'getting through':s<=8?'doing well':'great day';}
+
+function drawMoodHeatmap(){
+  var days=['M','T','W','T','F','S','S'];
+  var daysEl=document.getElementById('mood-hm-days');
+  var gridEl=document.getElementById('mood-hm-grid');
+  if(!daysEl||!gridEl) return;
+  daysEl.innerHTML=days.map(function(d){return '<div style="font-size:9px;color:var(--taupe);text-align:center;">'+d+'</div>';}).join('');
+  // Build 4-week grid (28 cells), today is cell 27 (0-indexed)
+  var all=moodHistory.slice();
+  // Pad to 28 cells — prefix with empty if needed
+  while(all.length<27) all.unshift(null);
+  // Add today slot
+  all.push(S.todayMood!==null?{score:S.todayMood}:null);
+  // take last 28
+  all=all.slice(-28);
+  gridEl.innerHTML=all.map(function(d,i){
+    if(!d) return '<div style="aspect-ratio:1;border-radius:3px;background:var(--sand);opacity:0.4;"></div>';
+    var col=moodColor(d.score);
+    return '<div style="aspect-ratio:1;border-radius:3px;background:'+col+';cursor:default;" title="Mood: '+d.score+'"></div>';
+  }).join('');
+}
+
+function drawChart(){
+  var svg=document.getElementById('mood-svg');
+  if(!svg) return;
+  var avgs=getWeeklyAvgs();
+  var W=300,H=150,pL=28,pR=16,pT=20,pB=26,cW=W-pL-pR,cH=H-pT-pB,n=avgs.length;
+  function xP(i){return pL+(n<=1?cW/2:i*cW/(n-1));}
+  function yP(v){return pT+cH-((v-1)/9*cH);}
+  var pts=[]; for(var i=0;i<n;i++) pts.push({x:i,y:avgs[i]});
+  var reg=linReg(pts);
+  var out='';
+  var gv=[1,4,7,10];
+  for(var g=0;g<gv.length;g++){
+    var y=yP(gv[g]);
+    out+='<line x1="'+pL+'" y1="'+y+'" x2="'+(W-pR)+'" y2="'+y+'" stroke="#E8DDD0" stroke-width="0.8"/>';
+    out+='<text x="'+(pL-4)+'" y="'+(y+4)+'" font-size="9" fill="#C4B5A5" text-anchor="end" font-family="sans-serif">'+gv[g]+'</text>';
+  }
+  for(var i=0;i<n;i++){
+    out+='<text x="'+xP(i)+'" y="'+(H-6)+'" font-size="9" fill="#C4B5A5" text-anchor="middle" font-family="sans-serif">Wk'+(i+1)+'</text>';
+  }
+  if(n>=2){
+    var rc=reg.slope>=0?'#1D9E75':'#E24B4A';
+    var ry1=Math.max(1,Math.min(10,reg.intercept)),ry2=Math.max(1,Math.min(10,reg.slope*(n-1)+reg.intercept));
+    out+='<line x1="'+xP(0)+'" y1="'+yP(ry1)+'" x2="'+xP(n-1)+'" y2="'+yP(ry2)+'" stroke="'+rc+'" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.6"/>';
+    var d2='M '+xP(0)+' '+yP(avgs[0]);
+    for(var i=1;i<n;i++) d2+=' L '+xP(i)+' '+yP(avgs[i]);
+    out+='<path d="'+d2+'" fill="none" stroke="#9FE1CB" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+  for(var i=0;i<n;i++){
+    var cx=xP(i),cy=yP(avgs[i]),col=moodColor(avgs[i]);
+    out+='<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="'+col+'" stroke="white" stroke-width="1.5"/>';
+    out+='<text x="'+cx+'" y="'+(cy-10)+'" font-size="9" font-weight="bold" fill="'+col+'" text-anchor="middle" font-family="sans-serif">'+avgs[i]+'</text>';
+  }
+  svg.innerHTML=out;
+}
+
+function drawReg(){
+  var avgs=getWeeklyAvgs();
+  var pts=[]; for(var i=0;i<avgs.length;i++) pts.push({x:i,y:avgs[i]});
+  var reg=linReg(pts);
+  var card=document.getElementById('reg-card');
+  if(!card) return;
+  var bg,icon,tc,result,body;
+  if(avgs.length<2){
+    bg='#F1EFE8';icon='📊';tc='var(--brown)';result='Not enough data yet';
+    body='Rate your mood daily. Once you have <strong>2 weeks of data</strong>, this section will show whether your trend is statistically meaningful.';
+  } else if(reg.slope>0.3&&reg.r2>0.25){
+    bg='var(--sage-light)';icon='📈';tc='var(--sage-dark)';result='Significant upward trend (R² = '+reg.r2.toFixed(2)+')';
+    body='Your mood shows a <strong>meaningful improvement</strong> — not just noise. The trend rises ~<strong>'+reg.slope.toFixed(1)+' points/week</strong>, and R² of '+reg.r2.toFixed(2)+' means '+Math.round(reg.r2*100)+'% of the variation follows that upward pattern. This is a genuinely good sign.';
+  } else if(reg.slope<-0.3&&reg.r2>0.25){
+    bg='#FCEBEB';icon='📉';tc='#A32D2D';result='Downward trend detected (R² = '+reg.r2.toFixed(2)+')';
+    body='Your scores have been <strong>declining</strong> week over week. Consider revisiting your Phase 1 or 2 actions, or reaching out for additional support. A trend is not permanent — it\'s information.';
+  } else {
+    bg='var(--amber-light)';icon='〰️';tc='var(--amber-dark)';result='No significant trend yet (R² = '+reg.r2.toFixed(2)+')';
+    body='Your scores are <strong>variable but not clearly trending</strong> in either direction. This is common in early weeks — recovery is not linear. Keep logging and the picture will clarify.';
+  }
+  card.innerHTML='<div style="padding:12px 16px;display:flex;align-items:center;gap:10px;background:'+bg+'"><div style="width:32px;height:32px;border-radius:8px;background:white;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">'+icon+'</div><div><div style="font-size:13px;font-weight:500;color:'+tc+'">Linear regression analysis</div><div style="font-size:11px;color:var(--taupe);margin-top:2px;">'+result+'</div></div></div><div style="padding:12px 16px 14px;font-size:12px;color:var(--brown);line-height:1.7;border-top:1px solid var(--sand);">'+body+'</div>';
+}
+
+function renderMood(){
+  buildMoodGrid();
+  // Restore today selection if set
+  if(S.todayMood!==null){
+    var cells=document.getElementById('mood-grid').children;
+    for(var i=0;i<cells.length;i++){
+      var v=i+1,col=moodColor(v),sel=(v===S.todayMood);
+      cells[i].style.background=sel?col:'var(--sand)';
+      cells[i].style.color=sel?'white':'var(--brown)';
+      cells[i].style.borderColor=sel?col:'transparent';
+      cells[i].style.transform=sel?'scale(1.1)':'scale(1)';
+    }
+    var msg=document.getElementById('mood-saved-msg');
+    document.getElementById('mood-saved-text').textContent='Rated '+S.todayMood+'/10 today';
+    msg.style.display='flex';
+  }
+  drawMoodHeatmap();
+  drawChart();
+  drawReg();
+}
+
+// GOTTMAN CONNECTION LOG
+function selectTurnToward(val){
+  S.gottmanTurnToward=val;
+  var yes=document.getElementById('g-yes'), no=document.getElementById('g-no');
+  if(val){
+    yes.style.background='var(--sage)'; yes.style.borderColor='var(--sage)'; yes.style.color='white';
+    no.style.background=''; no.style.borderColor='var(--sand)'; no.style.color='var(--brown)';
+  } else {
+    no.style.background='#FCEBEB'; no.style.borderColor='#F09595'; no.style.color='#A32D2D';
+    yes.style.background=''; yes.style.borderColor='var(--sand)'; yes.style.color='var(--brown)';
+  }
+}
+
+function logInteraction(){
+  var person=document.getElementById('g-person').value.trim();
+  if(!person||S.gottmanTurnToward===null) return;
+  var note=document.getElementById('g-note').value.trim();
+  var n=new Date(), t=n.getHours()+':'+(n.getMinutes()<10?'0':'')+n.getMinutes();
+  S.interactions.unshift({person:person, turned:S.gottmanTurnToward, note:note, time:'Today at '+t});
+  // reset form
+  document.getElementById('g-person').value='';
+  document.getElementById('g-note').value='';
+  S.gottmanTurnToward=null;
+  var yes=document.getElementById('g-yes'), no=document.getElementById('g-no');
+  yes.style.background=''; yes.style.borderColor='var(--sand)'; yes.style.color='var(--brown)';
+  no.style.background=''; no.style.borderColor='var(--sand)'; no.style.color='var(--brown)';
+  renderGottman();
+}
+
+function renderGottman(){
+  var log=document.getElementById('g-log');
+  var total=S.interactions.length;
+  var turned=S.interactions.filter(function(i){return i.turned;}).length;
+  // update rate
+  var rateEl=document.getElementById('g-rate');
+  var barEl=document.getElementById('g-rate-bar');
+  var summaryEl=document.getElementById('g-summary');
+  if(total===0){
+    rateEl.textContent='—'; barEl.style.width='0%';
+    summaryEl.textContent='Log your first interaction to start tracking.';
+  } else {
+    var pct=Math.round(turned/total*100);
+    rateEl.textContent=pct+'%';
+    barEl.style.width=pct+'%';
+    barEl.style.background=pct>=80?'var(--sage)':pct>=50?'var(--amber)':'#E24B4A';
+    rateEl.style.color=pct>=80?'var(--sage)':pct>=50?'var(--amber)':'#E24B4A';
+    var msg=pct>=80?'You\'re at or above the 80% target — this is what Gottman\'s research identifies as the threshold for healthy, trusting relationships.':
+      pct>=50?'You\'re turning toward more often than not. Keep building — consistency is what moves the needle.':
+      'Under 50% means more bids are being missed than met. That\'s okay — awareness is the first step.';
+    summaryEl.textContent=turned+' of '+total+' interactions had a turn-toward moment. '+msg;
+  }
+  // render log
+  if(S.interactions.length===0){
+    log.innerHTML='<div style="padding:20px;text-align:center;font-size:13px;color:var(--taupe);">No interactions logged yet.</div>';
+    return;
+  }
+  log.innerHTML=S.interactions.map(function(item){
+    var col=item.turned?'var(--sage)':'#E24B4A';
+    var bg=item.turned?'var(--sage-light)':'#FCEBEB';
+    var label=item.turned?'Turned toward':'Missed bid';
+    return '<div style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-top:1px solid var(--sand);">'
+      +'<div style="width:36px;height:36px;border-radius:50%;background:'+bg+';display:flex;align-items:center;justify-content:center;flex-shrink:0;">'
+      +(item.turned
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="'+col+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="'+col+'" stroke-width="2" stroke-linecap="round"/></svg>')
+      +'</div>'
+      +'<div style="flex:1;">'
+      +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">'
+      +'<span style="font-size:13px;font-weight:500;color:var(--deep);">'+item.person+'</span>'
+      +'<span style="font-size:10px;font-weight:500;padding:2px 7px;border-radius:8px;background:'+bg+';color:'+col+';">'+label+'</span>'
+      +'</div>'
+      +(item.note?'<div style="font-size:12px;color:var(--brown);line-height:1.5;margin-bottom:3px;">'+item.note+'</div>':'')
+      +'<div style="font-size:10px;color:var(--taupe);">'+item.time+'</div>'
+      +'</div>'
+      +'</div>';
+  }).join('');
+}
+
+// HISTORY
+var hmData=[0,1,2,1,3,2,1,2,3,1,3,2,0,3,3,2,3,3,3,2,3,3,3,3,2,3,3,0];
+var logData=[
+  {d:'21',day:'SAT',chips:[{t:'Social ✓',c:'lc-g'},{t:'Worry ✓',c:'lc-b'},{t:'Track ✓',c:'lc-g'}],note:'Deferred 4 thoughts · called Sam',s:'ls-full',sc:'3/3'},
+  {d:'20',day:'FRI',chips:[{t:'Social ✓',c:'lc-g'},{t:'Worry ✓',c:'lc-b'},{t:'Track –',c:'lc-x'}],note:'Deferred 6 thoughts · coffee with Maya',s:'ls-part',sc:'2/3'},
+  {d:'19',day:'THU',chips:[{t:'Social ✓',c:'lc-g'},{t:'Worry ✓',c:'lc-b'},{t:'Track ✓',c:'lc-g'}],note:'Deferred 3 thoughts · tough day overall',s:'ls-full',sc:'3/3'},
+  {d:'18',day:'WED',chips:[{t:'Social –',c:'lc-x'},{t:'Worry ✓',c:'lc-b'},{t:'Track ✓',c:'lc-g'}],note:'Worry window helped · skipped social',s:'ls-part',sc:'2/3'},
+  {d:'17',day:'TUE',chips:[{t:'Social ✓',c:'lc-g'},{t:'Worry ✓',c:'lc-b'},{t:'Track ✓',c:'lc-g'}],note:'Good day · deferred 5 thoughts',s:'ls-full',sc:'3/3'}
+];
+function renderHistory(){
+  var days=['M','T','W','T','F','S','S'];
+  document.getElementById('hm-days').innerHTML=days.map(function(d){return '<div class="hm-day-lbl">'+d+'</div>';}).join('');
+  document.getElementById('hm-grid').innerHTML=hmData.map(function(v){return '<div class="hm-cell h'+v+'"></div>';}).join('');
+  document.getElementById('log-list').innerHTML=logData.map(function(l){return '<div class="log-row"><div class="log-date"><div class="log-d-num">'+l.d+'</div><div class="log-d-day">'+l.day+'</div></div><div class="log-body"><div class="log-chips">'+l.chips.map(function(c){return '<span class="log-chip '+c.c+'">'+c.t+'</span>';}).join('')+'</div><div class="log-note">'+l.note+'</div></div><div class="log-score '+l.s+'">'+l.sc+'</div></div>';}).join('');
+}
+
+// LEARN
+var articles=[
+  {title:'Why isolation feels safe',tag:'Behavioral Activation',tc:'pill-sage',time:'3 min read',body:'<p>After a relationship ends, withdrawing from the world makes sense. Social situations feel exhausting. Being around couples feels painful.</p><p>The problem is that isolation <strong>sustains and deepens grief</strong>. Behavioral Activation\'s core insight: <strong>we don\'t act because we feel motivated — we feel motivated because we act.</strong> The reward follows action, not the other way around.</p>'},
+  {title:'What is a bid for connection?',tag:'Gottman Method',tc:'pill-blue',time:'4 min read',body:'<p>A <strong>"bid for connection"</strong> is any attempt to engage another person — a comment, a question, a shared laugh, or simply "look at this."</p><p>Gottman found close relationships <strong>turn toward</strong> bids 86% of the time. Distant relationships: only 33%. After a loss, our capacity to turn toward others diminishes. This framework rebuilds it — by noticing when someone reaches out, and choosing to reach back.</p>'},
+  {title:'Mapping your social convoy',tag:"Dunbar's Number",tc:'pill-amber',time:'5 min read',body:'<p>Dunbar\'s research: humans maintain networks of consistent sizes — roughly <strong>5 intimate, 15 close, 50 active, 150 casual</strong>.</p><p>A healthy convoy needs variety across all layers. The inner 5 provide emotional intimacy. The 15 provide practical support. The key insight: <strong>you don\'t need new people</strong>. Close-ring contacts can become inner circle with sustained, deepened contact.</p>'},
+  {title:'How worry scheduling works',tag:'CBT Technique',tc:'pill-rust',time:'3 min read',body:'<p>Thought suppression <strong>backfires</strong> — research shows it increases the frequency and intensity of unwanted thoughts.</p><p>Worry Scheduling gives thoughts a designated 15–20 minute window daily. Outside that window, you defer: <em>"I\'ll think about this at 5."</em> Clinical trials show significant reductions in intrusive thought frequency within 2 weeks.</p>'}
+];
+function openLearn(i){
+  var a=articles[i];
+  document.getElementById('learn-content').innerHTML='<div class="learn-article"><div class="learn-tag-row"><span class="pill '+a.tc+'">'+a.tag+'</span><span class="pill pill-gray">'+a.time+'</span></div><h2>'+a.title+'</h2>'+a.body+'</div>';
+  document.querySelector('.nav').style.display='none';
+  goTo('learn');
+}
+function closeLearn(){document.querySelector('.nav').style.display='';goTo('home');}
+
+// INIT
+renderPeople();
+renderHistory();
+</script>
+</body>
+</html>
